@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Scalar.AspNetCore;
 
@@ -65,6 +66,14 @@ public sealed class Startup
         app.UseEndpoints(static builder =>
         {
             builder.MapControllers();
+            // Аутентификация и авторизация работают и в MinimalAPI:
+            builder.MapGet(
+                "/minimal-api/{city}",
+                [Authorize(Policy = AuthorizationConstants.RussianOver18Policy)]
+                static ([FromRoute] string city) =>
+                {
+                    return WeatherForecast.Get(city);
+                });
 
             // Подключаем UI Scalar
             builder.MapOpenApi();
