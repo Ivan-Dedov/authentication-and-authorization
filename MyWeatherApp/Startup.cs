@@ -1,7 +1,9 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Scalar.AspNetCore;
 
@@ -68,8 +70,22 @@ public sealed class Startup
             builder.MapControllers();
             // Аутентификация и авторизация работают и в MinimalAPI:
             builder.MapGet(
+                "/minimal-api/anonymous/{city}",
+                [AllowAnonymous]
+                static ([FromRoute] string city) =>
+                {
+                    return WeatherForecast.Get(city);
+                });
+            builder.MapGet(
                 "/minimal-api/{city}",
                 [Authorize(Policy = AuthorizationConstants.RussianOver18Policy)]
+                static ([FromRoute] string city) =>
+                {
+                    return WeatherForecast.Get(city);
+                });
+            builder.MapGet(
+                "/minimal-api/secure/{city}",
+                [Authorize(Roles = "admin", Policy = AuthorizationConstants.RussianOver18Policy)]
                 static ([FromRoute] string city) =>
                 {
                     return WeatherForecast.Get(city);
